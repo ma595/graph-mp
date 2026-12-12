@@ -13,6 +13,7 @@ def build_graph(n: int, k: int, L: float) -> tuple[jax.Array, jax.Array, jax.Arr
         senders: a jnp array of senders of size (2k*n) flattened.
         receivers: a jnp array of receivers of size (2k*n) flattened.
         rel_pos: a jnp array of relative positions (2k*n) flattened.
+        It's where the sender sits relative to the receiver.
 
     Raises:
         ValueError: If k is not positive or if 2k + 1 > n. Also raises if L <= 0. 
