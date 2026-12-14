@@ -30,14 +30,13 @@ def test_build_graph():
     # check degree
 
 
-@pytest.mark.parametrize("n", [5, 7])
-def test_degree_graph(n):
-    k = 2
+@pytest.mark.parametrize("n, k", [(5, 2), (7, 2)])
+def test_degree_graph(n, k):
     L = 1.0
 
     senders, receivers, rel_pos = build_graph(n, k, L)
 
-    # test: degree  
+    # test: degree
     s_degs = np.bincount(senders, minlength=n)
     r_degs = np.bincount(receivers, minlength=n)
 
@@ -51,20 +50,25 @@ def test_degree_graph(n):
 
     # compile dicts of (send, recv) pairs that map to index.
     # this is needed for the rel_pos anti-symmetry check
-    map_send_to_receivers = dict(zip(zip(senders.tolist(), receivers.tolist()), range(len(receivers))))
+    map_send_to_receivers = dict(
+        zip(zip(senders.tolist(), receivers.tolist()), range(len(receivers)))
+    )
 
     # test: first check number of distinct pairs (no duplicates)
     assert len(map_send_to_receivers) == 2 * k * n
 
-    for i,j in map_send_to_receivers:
+    for i, j in map_send_to_receivers:
         # test: check reverse-edge check i.e. if (i,j) then (j,i) must exist
-        assert (j,i) in map_send_to_receivers
+        assert (j, i) in map_send_to_receivers
         # check anti-symmetry relative position (should be negative of val)
-        assert rel_pos[map_send_to_receivers[(i,j)]] == -rel_pos[map_send_to_receivers[(j,i)]]
-    
-    # test: that rel_pos 
+        assert (
+            rel_pos[map_send_to_receivers[(i, j)]]
+            == -rel_pos[map_send_to_receivers[(j, i)]]
+        )
+
+    # test: that rel_pos
     tol = 1e-6
-    np.testing.assert_array_less(np.abs(rel_pos), k * L / n + tol) # 3 * 1. / 7
+    np.testing.assert_array_less(np.abs(rel_pos), k * L / n + tol)  # 3 * 1. / 7
 
 
 @pytest.mark.parametrize(
